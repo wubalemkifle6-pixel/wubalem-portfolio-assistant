@@ -96,7 +96,6 @@ PROJECTS = {
         ),
     },
 
-
     "student": {
         "name": "Student Performance Prediction",
 
@@ -122,7 +121,6 @@ PROJECTS = {
         ),
     },
 
-
     "agriculture": {
         "name": "Smart Agriculture Management System",
 
@@ -143,7 +141,6 @@ PROJECTS = {
         "github": None,
     },
 
-
     "finance": {
         "name": "AI Personal Finance Management",
 
@@ -162,7 +159,6 @@ PROJECTS = {
 
         "github": None,
     },
-
 
     "sydro": {
         "name": "Sydro Application",
@@ -334,7 +330,6 @@ def project_menu():
 # 6. CONTACT MENU
 # =====================================================
 
-
 def contact_menu():
 
     keyboard = [
@@ -385,6 +380,7 @@ def contact_menu():
 
     return InlineKeyboardMarkup(keyboard)
 
+
 # =====================================================
 # 7. PORTFOLIO SECTION CONTENT
 # =====================================================
@@ -421,7 +417,6 @@ SECTIONS = {
         "solutions that address real-world challenges."
     ),
 
-
     "education": (
         "<b>🎓 EDUCATION & ACADEMIC BACKGROUND</b>\n\n"
 
@@ -449,7 +444,6 @@ SECTIONS = {
         "practical assignments, individual projects, "
         "and collaborative development activities."
     ),
-
 
     "skills": (
         "<b>💻 TECHNICAL EXPERTISE</b>\n\n"
@@ -489,7 +483,6 @@ SECTIONS = {
         "academic exercises and software development projects."
     ),
 
-
     "experience": (
         "<b>🛠 DEVELOPMENT EXPERIENCE</b>\n\n"
 
@@ -511,7 +504,6 @@ SECTIONS = {
         "software engineering concepts and improve "
         "technical problem-solving abilities."
     ),
-
 
     "career": (
         "<b>🎯 CAREER OBJECTIVES</b>\n\n"
@@ -545,7 +537,6 @@ SECTIONS = {
         "parts of this journey."
     ),
 
-
     "interests": (
         "<b>🌍 PROFESSIONAL INTERESTS</b>\n\n"
 
@@ -565,35 +556,32 @@ SECTIONS = {
         "developing practical solutions through technology."
     ),
 
+    "contact": (
+        "<b>📩 CONTACT &amp; PROFESSIONAL NETWORK</b>\n\n"
 
-    
+        "For professional inquiries, internship "
+        "opportunities, technical discussions, "
+        "and potential collaborations, feel free "
+        "to connect through the following channels.\n\n"
 
-"contact": (
-    "<b>📩 CONTACT &amp; PROFESSIONAL NETWORK</b>\n\n"
+        "<b>📧 Email</b>\n"
+        "wubalemkifle6@gmail.com\n\n"
 
-    "For professional inquiries, internship "
-    "opportunities, technical discussions, "
-    "and potential collaborations, feel free "
-    "to connect through the following channels.\n\n"
+        "<b>💼 LinkedIn</b>\n"
+        "Professional networking and career connections.\n\n"
 
-    "<b>📧 Email</b>\n"
-    "wubalemkifle6@gmail.com\n\n"
+        "<b>💻 GitHub</b>\n"
+        "Explore software development repositories.\n\n"
 
-    "<b>💼 LinkedIn</b>\n"
-    "Professional networking and career connections.\n\n"
+        "<b>📱 Telegram</b>\n"
+        "Send a direct personal message.\n\n"
 
-    "<b>💻 GitHub</b>\n"
-    "Explore software development repositories.\n\n"
+        "<b>🌐 Personal Portfolio</b>\n"
+        "Explore the complete online portfolio.\n\n"
 
-    "<b>📱 Telegram</b>\n"
-    "Send a direct personal message.\n\n"
-
-    "<b>🌐 Personal Portfolio</b>\n"
-    "Explore the complete online portfolio.\n\n"
-
-    "I welcome opportunities to learn, collaborate, "
-    "and contribute to meaningful software projects."
-),
+        "I welcome opportunities to learn, collaborate, "
+        "and contribute to meaningful software projects."
+    ),
 
 }
 
@@ -858,7 +846,7 @@ async def safe_edit(
 
 
 # =====================================================
-# 15. BUTTON HANDLER - FIXED
+# 15. BUTTON HANDLER
 # =====================================================
 
 async def menu_handler(
@@ -872,10 +860,6 @@ async def menu_handler(
         return
 
     section = query.data
-
-    # Answer the callback immediately.
-    # Expired callback errors are handled without stopping
-    # the rest of the menu handler.
 
     try:
 
@@ -895,9 +879,7 @@ async def menu_handler(
             error
         )
 
-    # -----------------------------------------------
     # MAIN MENU
-    # -----------------------------------------------
 
     if section == "home":
 
@@ -919,9 +901,7 @@ async def menu_handler(
 
         return
 
-    # -----------------------------------------------
     # PROJECT MENU
-    # -----------------------------------------------
 
     if section == "projects":
 
@@ -929,9 +909,7 @@ async def menu_handler(
 
         return
 
-    # -----------------------------------------------
     # INDIVIDUAL PROJECT
-    # -----------------------------------------------
 
     if section.startswith("project_"):
 
@@ -950,9 +928,7 @@ async def menu_handler(
 
         return
 
-    # -----------------------------------------------
     # CONTACT SECTION
-    # -----------------------------------------------
 
     if section == "contact":
 
@@ -964,9 +940,21 @@ async def menu_handler(
 
         return
 
-    # -----------------------------------------------
+    # EMAIL BUTTON
+
+    if section == "email":
+
+        await safe_edit(
+            query,
+            "<b>📧 Email Address</b>\n\n"
+            "You can contact Wubalem at:\n"
+            f"<code>{EMAIL}</code>",
+            contact_menu()
+        )
+
+        return
+
     # OTHER PORTFOLIO SECTIONS
-    # -----------------------------------------------
 
     if section in SECTIONS:
 
@@ -1013,7 +1001,7 @@ async def error_handler(
 
 
 # =====================================================
-# 17. MAIN APPLICATION
+# 17. MAIN APPLICATION - RENDER WEBHOOK
 # =====================================================
 
 def main():
@@ -1021,8 +1009,30 @@ def main():
     if not TOKEN:
 
         raise ValueError(
-            "BOT_TOKEN is missing. Please check your .env file."
+            "BOT_TOKEN is missing. Configure it in Render."
         )
+
+    render_url = os.getenv("RENDER_EXTERNAL_URL")
+
+    port = int(
+        os.getenv("PORT", "10000")
+    )
+
+    webhook_secret = os.getenv("WEBHOOK_SECRET")
+
+    if not render_url:
+
+        raise ValueError(
+            "RENDER_EXTERNAL_URL is missing."
+        )
+
+    if not webhook_secret:
+
+        raise ValueError(
+            "WEBHOOK_SECRET is missing."
+        )
+
+    # Create Telegram application
 
     app = (
         Application.builder()
@@ -1048,7 +1058,7 @@ def main():
         CommandHandler("contact", contact_command)
     )
 
-    # Register interactive menu buttons
+    # Register interactive buttons
 
     app.add_handler(
         CallbackQueryHandler(menu_handler)
@@ -1062,10 +1072,22 @@ def main():
 
     print("=" * 50)
     print("WUBALEM PORTFOLIO ASSISTANT")
-    print("Bot is running successfully...")
+    print("Starting Telegram webhook...")
+    print("Render URL:", render_url)
+    print("Port:", port)
     print("=" * 50)
 
-    app.run_polling()
+    # Start webhook server
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        url_path="telegram",
+        webhook_url=f"{render_url}/telegram",
+        secret_token=webhook_secret,
+        drop_pending_updates=True,
+        allowed_updates=Update.ALL_TYPES
+    )
 
 
 # =====================================================
